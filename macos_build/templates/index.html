@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Lion King — Presentation Builder</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- TOP TOOLBAR -->
+    <header id="toolbar">
+        <div class="toolbar-left">
+            <span class="logo">🦁 Lion King Builder</span>
+        </div>
+        <div class="toolbar-center">
+            <button onclick="doUndo()" title="Undo (Ctrl+Z)">↩️ Undo</button>
+            <button onclick="doRedo()" title="Redo (Ctrl+Y)">↪️ Redo</button>
+        </div>
+        <div class="toolbar-right">
+            <button onclick="importJSON()" class="btn-tool">📥 Import JSON</button>
+            <button onclick="exportJSON()" class="btn-tool">📤 Export JSON</button>
+            <button onclick="exportPPTX()" class="btn-tool btn-primary">📦 Export PPTX</button>
+            <input type="file" id="jsonFileInput" accept=".json" style="display:none" onchange="handleJSONImport(event)">
+        </div>
+    </header>
+
+    <div id="app-container">
+        <!-- LEFT: SLIDE NAVIGATION -->
+        <aside id="slide-nav">
+            <div class="nav-header">Slides</div>
+            <div id="slide-list"></div>
+        </aside>
+
+        <!-- CENTER: CANVAS -->
+        <main id="canvas-area">
+            <div id="slide-canvas-wrapper">
+                <div id="slide-canvas"></div>
+            </div>
+        </main>
+
+        <!-- RIGHT: PROPERTIES -->
+        <aside id="properties-panel">
+            <div class="prop-header">Properties</div>
+            <div id="prop-content">
+                <p class="hint">Click an element to edit</p>
+            </div>
+            <div class="prop-section">
+                <div class="prop-section-title">Slide Background</div>
+                <div id="bg-colors" class="color-grid"></div>
+                <input type="color" id="bg-custom" class="color-input" title="Custom color">
+            </div>
+            <div class="prop-section">
+                <div class="prop-section-title">Add Element</div>
+                <button onclick="addTextElement()" class="btn-add">+ Text</button>
+                <button onclick="addCardElement()" class="btn-add">+ Card</button>
+            </div>
+        </aside>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toast" class="toast hidden"></div>
+
+    <script src="/static/editor.js"></script>
+</body>
+</html>

@@ -1,0 +1,104 @@
+name: Build macOS DMG
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'macos_build/**'
+      - '.github/workflows/build-macos.yml'
+  workflow_dispatch:
+
+jobs:
+  build-macos:
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install flask python-pptx pyinstaller
+
+      - name: Build with PyInstaller
+        run: |
+          cd macos_build
+          pyinstaller \
+            --onedir \
+            --windowed \
+            --name LionKingBuilder \
+            --noconfirm \
+            --clean \
+            --add-data "templates:templates" \
+            --add-data "static:static" \
+            app.py
+
+      - name: Create .app bundle
+        run: |
+          cd macos_build
+          APP_PATH="dist_mac/LionKingBuilder.app"
+          MACOS_DIR="$APP_PATH/Contents/MacOS"
+          RESOURCES_DIR="$APP_PATH/Contents/Resources"
+
+          mkdir -p "$MACOS_DIR"
+          mkdir -p "$APP_PATH/Contents/Frameworks"
+
+          cp dist/LionKingBuilder/LionKingBuilder "$MACOS_DIR/LionKingBuilder"
+          chmod +x "$MACOS_DIR/LionKingBuilder"
+
+          cp -R dist/LionKingBuilder/_internal "$MACOS_DIR/_internal"
+
+          cp Info.plist "$APP_PATH/Contents/Info.plist"
+          echo -n "APPL????" > "$APP_PATH/Contents/PkgInfo"
+
+          mkdir -p "$RESOURCES_DIR"
+          cp -R templates "$RESOURCES_DIR/templates"
+          cp -R static "$RESOURCES_DIR/static"
+          mkdir -p "$RESOURCES_DIR/exports"
+
+      - name: Create .dmg
+        run: |
+          cd macos_build
+          APP_BUNDLE="dist_mac/LionKingBuilder.app"
+          DMG_DIR="dmg_temp"
+          DMG_FINAL="dist_mac/LionKingBuilder.dmg"
+
+          mkdir -p "$DMG_DIR"
+          cp -R "$APP_BUNDLE" "$DMG_DIR/LionKingBuilder.app"
+          ln -s /Applications "$DMG_DIR/Applications"
+
+          cat > "$DMG_DIR/README.txt" << 'EOF'
+          Lion King Presentation Builder
+          ===============================
+
+          To install:
+          1. Drag LionKingBuilder.app to the Applications folder
+          2. On first launch, right-click the app and select "Open"
+          3. The app will open http://127.0.0.1:5000 in your browser
+          EOF
+
+          SIZE=$(du -sm "$DMG_DIR" | cut -f1)
+          SIZE=$((SIZE + 20))
+
+          hdiutil create \
+            -volname "Lion King Builder" \
+            -srcfolder "$DMG_DIR" \
+            -ov \
+            -format UDZO \
+            -size ${SIZE}m \
+            "$DMG_FINAL"
+
+          rm -rf "$DMG_DIR"
+
+      - name: Upload .dmg artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: LionKingBuilder-macOS
+          path: macos_build/dist_mac/LionKingBuilder.dmg
+          retention-days: 30

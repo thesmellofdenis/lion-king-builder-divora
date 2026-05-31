@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+*.pyo
+venv/
+venv_mac/
+build/
+build_mac/
+dist/
+dist_mac/
+exports/*.pptx
+*.spec
+*.egg-info/
+.env
+.DS_Store
+Thumbs.db
